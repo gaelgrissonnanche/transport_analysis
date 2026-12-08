@@ -64,16 +64,22 @@ class SeebeckTemp:
         data = {}
         data["T0"] = data_raw[:,self.columns["T0"]] # ref temperature
         # Voltage T+
-        data["Vp_R"] = data_raw[:,self.columns["Vp_R"]] * sqrt(2) # modulus
-        data["Vp_phase"] = data_raw[:,self.columns["Vp_phase"]] + rad2deg(np.angle(self.sign_Tp)) # phase
+        data["Vp_X"] = data_raw[:,self.columns["Vp_X"]] * sqrt(2) # modulus
+        data["Vp_Y"] = data_raw[:,self.columns["Vp_Y"]] * sqrt(2) # modulus
+        data["Vp_R"] = np.sqrt(data["Vp_X"]**2 + data["Vp_Y"]**2)
+        data["Vp_phase"] = np.angle(data["Vp_X"]+1j*data["Vp_Y"], deg=True) + rad2deg(np.angle(self.sign_Tp)) # phase
         data["Vp_phase"] = rad2deg(np.angle(np.exp(1j*deg2rad(data["Vp_phase"])))) # wrap back into -180 to 180
         # Voltage T-
-        data["Vm_R"] =  data_raw[:,self.columns["Vm_R"]] * sqrt(2) # modulus
-        data["Vm_phase"] = data_raw[:,self.columns["Vm_phase"]] + rad2deg(np.angle(self.sign_Tm)) # phase
+        data["Vm_X"] = data_raw[:,self.columns["Vm_X"]] * sqrt(2) # modulus
+        data["Vm_Y"] = data_raw[:,self.columns["Vm_Y"]] * sqrt(2) # modulus
+        data["Vm_R"] = np.sqrt(data["Vm_X"]**2 + data["Vm_Y"]**2)
+        data["Vm_phase"] = np.angle(data["Vm_X"]+1j*data["Vm_Y"], deg=True) + rad2deg(np.angle(self.sign_Tm)) # phase
         data["Vm_phase"] = rad2deg(np.angle(np.exp(1j*deg2rad(data["Vm_phase"])))) # wrap back into -180 to 180
         # Seebeck voltage
-        data["Vs_R"] = data_raw[:,self.columns["Vs_R"]] * sqrt(2) # modulus
-        data["Vs_phase"] = data_raw[:,self.columns["Vs_phase"]] + rad2deg(np.angle(self.sign_S))  # phase
+        data["Vs_X"] = data_raw[:,self.columns["Vs_X"]] * sqrt(2) # modulus
+        data["Vs_Y"] = data_raw[:,self.columns["Vs_Y"]] * sqrt(2) # modulus
+        data["Vs_R"] = np.sqrt(data["Vs_X"]**2 + data["Vs_Y"]**2)
+        data["Vs_phase"] = np.angle(data["Vs_X"]+1j*data["Vs_Y"], deg=True) + rad2deg(np.angle(self.sign_S))  # phase
         data["Vs_phase"] = rad2deg(np.angle(np.exp(1j*deg2rad(data["Vs_phase"])))) # wrap back into -180 to 180
         ## Check for the magnetific field column
         try:
