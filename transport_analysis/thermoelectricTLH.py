@@ -4,7 +4,7 @@ from skimage.restoration import unwrap_phase
 from scipy.optimize import brentq
 import scipy.ndimage as im # For removing crazy points
 import pickle
-from .thermocouple import S_ther, E_ther
+from .thermocouple import Sther, Ether, Ether_inv
 
 #>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 
@@ -144,12 +144,17 @@ class SeebeckTempTLH:
 
 
     def _ac_temp_thermocouples(self, T0, dV_AC, T_DC):
-        T_AC = np.zeros_like(T0)  # Initialize Tx array with zeros
         if self.use_DC == False:
             T_DC = T0
-        for i in range(len(T0)):
-             T_AC[i] = brentq(lambda x: E_ther(x+T_DC[i]) - dV_AC[i] - E_ther(T_DC[i]), 0, 1000)
+        T_AC = Ether_inv(Ether(T_DC) + dV_AC) - T_DC
         return T_AC
+
+        # T_AC = np.zeros_like(T0)  # Initialize Tx array with zeros
+        # if self.use_DC == False:
+        #     T_DC = T0
+        # for i in range(len(T0)):
+        #      T_AC[i] = brentq(lambda x: Ether(x+T_DC[i]) - dV_AC[i] - Ether(T_DC[i]), 0, 1000)
+        # return T_AC
 
     def calc_temp_dc(self):
         if self.use_DC == True:
@@ -160,23 +165,28 @@ class SeebeckTempTLH:
         else:
             self.data["Tp_DC"] = self.data["T0"]
             self.data["Tm_DC"] = self.data["T0"]
-            self.data["Tav"]   = self.data["T0"]
-            self.data["dT_DC"] = self.data["Tp_DC"] - self.data["Tm_DC"]
+        self.data["dT_DC"] = self.data["Tp_DC"] - self.data["Tm_DC"]
+        self.data["Tav"]   = (self.data["Tp_DC"] + self.data["Tm_DC"]) / 2
 
     def _dc_temp_thermocouples(self, T0, dV_DC):
-        T_DC = dV_DC / S_ther(T0) + T0
-        error = np.ones_like(T0)
-        ## Reduce error
-        while np.max(error) > 1e-8:
-            T_DC_old = T_DC
-            T_DC = dV_DC / S_ther((T0 + T_DC)/2) + T0
-            error = np.abs(T_DC - T_DC_old)
+        T_DC = Ether_inv(dV_DC + Ether(T0))
         return T_DC
+
+        # T_DC = dV_DC / Sther(T0) + T0
+        # error = np.ones_like(T0)
+        # ## Reduce error
+        # while np.max(error) > 1e-8:
+        #     T_DC_old = T_DC
+        #     T_DC = dV_DC / Sther((T0 + T_DC)/2) + T0
+        #     error = np.abs(T_DC - T_DC_old)
+        # return T_DC
 
     def calc_seebeck(self):
         self.data["S_AC"] = self.data["Vs_R"] / self.data["dT_AC"] * np.cos(np.deg2rad(self.data["dT_phase"]-self.data["Vs_phase"]))
         if self.use_DC == True:
             self.data["S_DC"] = self.data["Vs_DC"] / self.data["dT_DC"]
+        else:
+            self.data["S_DC"] = np.zeros_like(self.data["dT_DC"])
 
     def create_file_name_analyzed(self):
         """

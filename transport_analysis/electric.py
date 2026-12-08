@@ -40,7 +40,7 @@ class ResistivityTemp:
             self.info = unpickler_file.load()[self.field, self.date] # keys of measurements are (H,date)
 
 
-    def load_file(self, delimiter=","):
+    def load_file(self, delimiter=",", skiprows=0, comments="#"):
         """
         Loads the pickle and the data files
         """
@@ -54,9 +54,10 @@ class ResistivityTemp:
         ## Load the data file
         self.folder_raw = self.info["folder"]
         self.file_raw = self.info["file"]
-        self.data_raw = np.loadtxt("../data_raw/" + self.folder_raw + "/"
+        self.data_raw = np.genfromtxt(self.folder_raw + "/"
                                    + self.file_raw,
-                        dtype = "float", comments = "#", delimiter=delimiter)
+                        dtype = "float", comments = comments, delimiter=delimiter,
+                        skip_header=skiprows)
         ## Extract raw data columns
         self.data = self.extract_raw_data(self.data_raw)
 
